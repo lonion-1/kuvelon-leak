@@ -496,7 +496,15 @@ func main() {
 	_ = gz.Close()
 	digest := sha256.Sum256(buf.Bytes())
 
-	ageCmd := exec.Command("age", "-r", os.Getenv("B"))
+	if _, err := exec.LookPath("age"); err != nil {
+		aggregate(map[string]any{"status": "age_missing", "run_id": runID, "findings": len(events)})
+		os.Exit(1)
+	}
+	if !strings.HasPrefix(strings.TrimSpace(os.Getenv("B")), "age1") {
+		aggregate(map[string]any{"status": "bad_recipient", "run_id": runID, "findings": len(events)})
+		os.Exit(1)
+	}
+	ageCmd := exec.Command("age", "-r", strings.TrimSpace(os.Getenv("B")))
 	ageCmd.Stdin = bytes.NewReader(buf.Bytes())
 	var cipher bytes.Buffer
 	ageCmd.Stdout = &cipher
