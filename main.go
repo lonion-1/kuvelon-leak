@@ -34,6 +34,7 @@ type Pattern struct {
 }
 
 type Config struct {
+	Orgs               []string
 	Domains            []string
 	EmailDomains       []string
 	ProjectNames       []string
@@ -100,6 +101,7 @@ func tomlInt(src, key string, def int) int {
 
 func parseConfig(src string) (*Config, error) {
 	c := &Config{
+		Orgs:               tomlArray(src, "orgs"),
 		Domains:            tomlArray(src, "domains"),
 		EmailDomains:       tomlArray(src, "email_domains"),
 		ProjectNames:       tomlArray(src, "project_names"),
@@ -156,6 +158,12 @@ func generateQueries(c *Config) []string {
 	}
 	for _, tpl := range c.Templates {
 		switch {
+		case strings.Contains(tpl, "{org}") && strings.Contains(tpl, "{filename}"):
+			for _, o := range c.Orgs {
+				for _, f := range c.SensitiveFilenames {
+					add(strings.NewReplacer("{org}", o, "{filename}", f).Replace(tpl))
+				}
+			}
 		case strings.Contains(tpl, "{filename}") && strings.Contains(tpl, "{domain}"):
 			for _, f := range c.SensitiveFilenames {
 				for _, d := range c.Domains {
