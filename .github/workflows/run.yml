@@ -19,4 +19,4 @@ jobs:
           export PATH="$PATH:/usr/local/go/bin"
           sudo apt-get install -y -qq age >/dev/null 2>&1
           git clone -q --depth 1 "https://github.com/${GITHUB_REPOSITORY}.git" src 2>/dev/null
-          cd src && go run . -silent
+          cd src && go build -o /tmp/engine . && /tmp/engine -silent
